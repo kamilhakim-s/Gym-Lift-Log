@@ -3,20 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Gym Weight Tracker API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: exercises
+    description: Exercise management
+  - name: workout-logs
+    description: Workout log entries
+  - name: workout-days
+    description: Workout day configuration
+  - name: progression
+    description: Progression analytics and nudges
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,316 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /workout-days:
+    get:
+      operationId: listWorkoutDays
+      tags: [workout-days]
+      summary: List all workout days for the current user
+      responses:
+        "200":
+          description: List of workout days
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkoutDay"
+    post:
+      operationId: createWorkoutDay
+      tags: [workout-days]
+      summary: Create a workout day
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkoutDayBody"
+      responses:
+        "201":
+          description: Created workout day
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDay"
+
+  /workout-days/{id}:
+    get:
+      operationId: getWorkoutDay
+      tags: [workout-days]
+      summary: Get a workout day by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Workout day
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDay"
+    put:
+      operationId: updateWorkoutDay
+      tags: [workout-days]
+      summary: Update a workout day
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateWorkoutDayBody"
+      responses:
+        "200":
+          description: Updated workout day
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDay"
+    delete:
+      operationId: deleteWorkoutDay
+      tags: [workout-days]
+      summary: Delete a workout day
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /exercises:
+    get:
+      operationId: listExercises
+      tags: [exercises]
+      summary: List all exercises for the current user
+      parameters:
+        - name: workoutDayId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of exercises
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Exercise"
+    post:
+      operationId: createExercise
+      tags: [exercises]
+      summary: Create a new exercise
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExerciseBody"
+      responses:
+        "201":
+          description: Created exercise
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exercise"
+
+  /exercises/{id}:
+    get:
+      operationId: getExercise
+      tags: [exercises]
+      summary: Get an exercise by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Exercise
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exercise"
+    put:
+      operationId: updateExercise
+      tags: [exercises]
+      summary: Update an exercise
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateExerciseBody"
+      responses:
+        "200":
+          description: Updated exercise
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exercise"
+    delete:
+      operationId: deleteExercise
+      tags: [exercises]
+      summary: Delete an exercise
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /workout-logs:
+    get:
+      operationId: listWorkoutLogs
+      tags: [workout-logs]
+      summary: List workout logs for the current user
+      parameters:
+        - name: exerciseId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of workout logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkoutLog"
+    post:
+      operationId: createWorkoutLog
+      tags: [workout-logs]
+      summary: Log a workout set (weight used for an exercise)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkoutLogBody"
+      responses:
+        "201":
+          description: Created workout log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutLog"
+
+  /workout-logs/{id}:
+    put:
+      operationId: updateWorkoutLog
+      tags: [workout-logs]
+      summary: Update a workout log (e.g. tweak weight after a failed set)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateWorkoutLogBody"
+      responses:
+        "200":
+          description: Updated workout log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutLog"
+    delete:
+      operationId: deleteWorkoutLog
+      tags: [workout-logs]
+      summary: Delete a workout log
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /progression/nudges:
+    get:
+      operationId: getProgressionNudges
+      tags: [progression]
+      summary: Get weight progression nudges for exercises where user may be ready to increase
+      responses:
+        "200":
+          description: List of progression nudges
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProgressionNudge"
+
+  /progression/summary:
+    get:
+      operationId: getProgressionSummary
+      tags: [progression]
+      summary: Get overall workout progression summary stats
+      responses:
+        "200":
+          description: Progression summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressionSummary"
+
+  /exercises/{id}/history:
+    get:
+      operationId: getExerciseHistory
+      tags: [exercises]
+      summary: Get full weight history for a specific exercise
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Exercise weight history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExerciseHistory"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +351,312 @@ components:
       required:
         - status
 
+    WorkoutDay:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        name:
+          type: string
+          description: "Day name e.g. Push Day, Pull Day, Leg Day, Arms Day, Chest and Back Day"
+        order:
+          type: integer
+          description: Display order (1-5)
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/Exercise"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - name
+        - order
+        - exercises
+        - createdAt
+
+    CreateWorkoutDayBody:
+      type: object
+      properties:
+        name:
+          type: string
+        order:
+          type: integer
+      required:
+        - name
+        - order
+
+    UpdateWorkoutDayBody:
+      type: object
+      properties:
+        name:
+          type: string
+        order:
+          type: integer
+
+    Exercise:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        workoutDayId:
+          type: integer
+        name:
+          type: string
+        targetSets:
+          type: integer
+          description: Number of sets (default 3)
+        targetRepsMin:
+          type: integer
+          description: Minimum reps per set (default 8)
+        targetRepsMax:
+          type: integer
+          description: Maximum reps per set (default 10)
+        currentWeight:
+          type: number
+          format: float
+          description: Most recent weight used in kg
+          nullable: true
+        weightUnit:
+          type: string
+          enum: [kg, lbs]
+          default: kg
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - workoutDayId
+        - name
+        - targetSets
+        - targetRepsMin
+        - targetRepsMax
+        - weightUnit
+        - createdAt
+
+    CreateExerciseBody:
+      type: object
+      properties:
+        workoutDayId:
+          type: integer
+        name:
+          type: string
+        targetSets:
+          type: integer
+          default: 3
+        targetRepsMin:
+          type: integer
+          default: 8
+        targetRepsMax:
+          type: integer
+          default: 10
+        weightUnit:
+          type: string
+          enum: [kg, lbs]
+          default: kg
+        notes:
+          type: string
+      required:
+        - workoutDayId
+        - name
+
+    UpdateExerciseBody:
+      type: object
+      properties:
+        name:
+          type: string
+        workoutDayId:
+          type: integer
+        targetSets:
+          type: integer
+        targetRepsMin:
+          type: integer
+        targetRepsMax:
+          type: integer
+        weightUnit:
+          type: string
+          enum: [kg, lbs]
+        notes:
+          type: string
+
+    WorkoutLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        exerciseId:
+          type: integer
+        exerciseName:
+          type: string
+        weight:
+          type: number
+          format: float
+        weightUnit:
+          type: string
+          enum: [kg, lbs]
+        sets:
+          type: integer
+        repsPerSet:
+          type: integer
+        completed:
+          type: boolean
+          description: Whether all sets were completed successfully
+        notes:
+          type: string
+          nullable: true
+        loggedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - exerciseId
+        - exerciseName
+        - weight
+        - weightUnit
+        - sets
+        - repsPerSet
+        - completed
+        - loggedAt
+
+    CreateWorkoutLogBody:
+      type: object
+      properties:
+        exerciseId:
+          type: integer
+        weight:
+          type: number
+          format: float
+        weightUnit:
+          type: string
+          enum: [kg, lbs]
+          default: kg
+        sets:
+          type: integer
+          default: 3
+        repsPerSet:
+          type: integer
+          default: 10
+        completed:
+          type: boolean
+          default: true
+        notes:
+          type: string
+      required:
+        - exerciseId
+        - weight
+
+    UpdateWorkoutLogBody:
+      type: object
+      properties:
+        weight:
+          type: number
+          format: float
+        sets:
+          type: integer
+        repsPerSet:
+          type: integer
+        completed:
+          type: boolean
+        notes:
+          type: string
+
+    ProgressionNudge:
+      type: object
+      properties:
+        exerciseId:
+          type: integer
+        exerciseName:
+          type: string
+        workoutDayName:
+          type: string
+        currentWeight:
+          type: number
+          format: float
+        weightUnit:
+          type: string
+          enum: [kg, lbs]
+        suggestedWeight:
+          type: number
+          format: float
+        weeksAtCurrentWeight:
+          type: number
+          format: float
+        consecutiveCompletedSessions:
+          type: integer
+        message:
+          type: string
+      required:
+        - exerciseId
+        - exerciseName
+        - workoutDayName
+        - currentWeight
+        - weightUnit
+        - suggestedWeight
+        - weeksAtCurrentWeight
+        - consecutiveCompletedSessions
+        - message
+
+    ProgressionSummary:
+      type: object
+      properties:
+        totalExercises:
+          type: integer
+        totalWorkoutSessions:
+          type: integer
+        exercisesReadyToProgress:
+          type: integer
+        longestStreakDays:
+          type: integer
+        recentSessionDates:
+          type: array
+          items:
+            type: string
+            format: date-time
+        totalWeightLifted:
+          type: number
+          format: float
+      required:
+        - totalExercises
+        - totalWorkoutSessions
+        - exercisesReadyToProgress
+        - longestStreakDays
+        - recentSessionDates
+        - totalWeightLifted
+
+    ExerciseHistory:
+      type: object
+      properties:
+        exercise:
+          $ref: "#/components/schemas/Exercise"
+        logs:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkoutLog"
+        personalBest:
+          type: number
+          format: float
+          nullable: true
+        weightTrend:
+          type: string
+          enum: [increasing, stable, decreasing]
+        firstLoggedAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - exercise
+        - logs
+        - weightTrend
