@@ -37,6 +37,16 @@ yarn-error.log
 testem.log
 /typings
 
+# Environment variables
+.env
+.env.local
+.env.production
+.env.development
+
+# Logs
+logs/
+*.log
+
 # System Files
 .DS_Store
 Thumbs.db
